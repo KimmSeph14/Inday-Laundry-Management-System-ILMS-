@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IndaySystem</title>
+  
+ 
+  <link rel="stylesheet" href="style.css">
+  
+   
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script type="text/javascript">
+    (function(){
+      emailjs.init("b4hZ3MpCQERRwLtMU");
+    })();
+  </script>
+ 
+  <style media="print">
+    body * { visibility: hidden; }
+    #printReceipt, 
+    #printReceipt * { visibility: visible; }
+    #printReceipt {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body> 
+  <div id="homePage" class="page active">
+    <div class="box">
+      <h1>IndaySystem</h1>
+      <p class="sub">Laundry Shop Management System</p>
+      
+      <div class="grid">
+        <div class="card" onclick="showPage('calculationPage')">
+          <div class="icon">🧮</div>
+          <h3>Add Transaction</h3>
+        </div>
+        <div class="card" onclick="showPage('transactionsPage')">
+          <div class="icon">📋</div>
+          <h3>View Records</h3>
+        </div>
+        <div class="card" onclick="showPage('dashboardPage')">
+          <div class="icon">📊</div>
+          <h3>Dashboard</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ 
+  <div id="calculationPage" class="page">
+    <div class="box">
+      <div class="nav">
+        <button onclick="showPage('homePage')">Home</button>
+        <button onclick="showPage('transactionsPage')">Records</button>
+        <button onclick="showPage('dashboardPage')">Dashboard</button>
+      </div>
+
+      <h1>🧮 Add Transaction</h1>
+      <label>Customer Name</label>
+      <input type="text" id="customerName" placeholder="Enter name">
+
+      <label>Customer Email (Optional)</label>
+      <input type="email" id="customerEmail" placeholder="customer@example.com">
+
+      <label>Type of Laundry</label>
+      <select id="laundryType" onchange="updateInfo()">
+        <option value="Clothes">Clothes - Max 7kg (₱170/load)</option>
+        <option value="Sheets">Sheets - Max 6kg (₱170/load)</option>
+        <option value="Comforter">Comforter - 1pc (₱150/load)</option>
+      </select>
+
+      <label>Weight (kg)</label>
+      <input type="number" id="weight" placeholder="Enter weight" step="0.1" min="0.1">
+      <small id="info">Max weight: 7kg per load</small>
+
+      <div id="customerInfo" class="info-box"></div>
+
+      <button class="btn" onclick="addTransaction()">Add Transaction</button>
+    </div>
+  </div>
+ 
+  <div id="transactionsPage" class="page">
+    <div class="box">
+      <div class="nav">
+        <button onclick="showPage('homePage')">Home</button>
+        <button onclick="showPage('calculationPage')">Add</button>
+        <button onclick="showPage('dashboardPage')">Dashboard</button>
+      </div>
+
+      <h1>📋 Records</h1>
+
+      <div class="btns">
+        <button class="btn" onclick="showExport()">Export</button>
+        <label for="file" class="btn">Import</label>
+        <input type="file" id="file" accept=".json" onchange="importData(event)">
+        <button class="btn-red" onclick="resetData()">Reset</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Email</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Type Laundry</th>
+            <th>Weight</th>
+            <th>Price</th>
+            <th>Remarks</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+ 
+  <div id="dashboardPage" class="page">
+    <div class="box">
+      <div class="nav">
+        <button onclick="showPage('homePage')">Home</button>
+        <button onclick="showPage('calculationPage')">Add</button>
+        <button onclick="showPage('transactionsPage')">Records</button>
+      </div>
+
+      <h1>📊 Dashboard</h1>
+      <div class="stats">
+        <div class="stat">  
+          <h3>TOTAL REVENUE</h3>
+          <p id="totalrevenue">₱0</p>
+        </div>
+        <div class="stat">
+          <h3>TRANSACTIONS</h3>
+          <p id="totalCount">0</p>
+        </div>
+        <div class="stat">
+          <h3>FREE LOADS</h3>
+          <p id="freeLoads">0</p>
+        </div>
+      </div>
+
+      <h2>Laundry Types</h2>
+      <div class="chart">
+        <div class="bar">
+          <span>Clothes</span>
+          <div class="bar-bg"><div class="bar-fill" id="clothesBar">0</div></div>
+        </div>
+        <div class="bar">
+          <span>Sheets</span>
+          <div class="bar-bg"><div class="bar-fill" id="sheetsBar">0</div></div>
+        </div>
+        <div class="bar">
+          <span>Comforter</span>
+          <div class="bar-bg"><div class="bar-fill" id="comforterBar">0</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div id="modal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeExport()">&times;</span>
+      <h2>Export Data</h2>
+      <label>File Name</label>
+      <input type="text" id="fileName" value="IndaySystem_Data">
+      <button class="btn" onclick="exportData()">Download</button>
+    </div>
+  </div>
+ 
+  <div id="emailModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeEmailModal()">&times;</span>
+      <h2>📧 Send Receipt Email</h2>
+      
+      <div style="background: linear-gradient(135deg, #d1ecf1, #ade2e8); padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #0463c2;">
+        <p style="margin: 0; color: #0463c2; font-size: 14px;"><strong>✓ EmailJS Ready</strong><br>
+      </div>
+
+      <label>Customer Email</label>
+      <input type="email" id="emailToSend" placeholder="customer@example.com">
+      
+      <label>Additional Message (Optional)</label>
+      <textarea id="emailMessage" placeholder="Add a personal message..." style="width: 100%; padding: 12px; border: 2px solid #86b4e2; border-radius: 10px; font-size: 1em; min-height: 80px; font-family: Arial, sans-serif; margin-top: 5px;"></textarea>
+      
+      <button class="btn" onclick="sendEmail()">Send Email</button>
+    </div>
+  </div>
+
+ 
+  <div id="printReceipt" style="display:none;"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
